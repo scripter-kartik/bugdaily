@@ -5,7 +5,9 @@ function App() {
   const [selectedLine, setSelectedLine] = useState<number | null>(null);
   const [attemptsLeft, setAttemptsLeft] = useState(3);
   const [feedback, setFeedback] = useState("");
-  const [isSolved, setIsSolved] = useState(false);
+  const [gameStatus, setGameStatus] = useState<"playing" | "won" | "lost">(
+    "playing",
+  );
 
   const codeLines = [
     "numbers = [1, 2, 3, 4]",
@@ -24,25 +26,32 @@ function App() {
 
   const bugLine = 5;
   function checkAnswer() {
-    if (isSolved || attemptsLeft === 0) return;
+    if (gameStatus !== "playing") return;
     if (selectedLine === null) {
       setFeedback("Please select a line first.");
       return;
     }
-
     if (selectedLine === bugLine) {
-      setIsSolved(true);
+      setGameStatus("won");
       setFeedback("Correct! You found the bug.");
     } else {
       const remaining = attemptsLeft - 1;
       setAttemptsLeft(remaining);
 
       if (remaining === 0) {
+        setGameStatus("lost");
         setFeedback(`Game over! The correct line was ${bugLine}.`);
       } else {
         setFeedback("Not quite! Try again.");
       }
     }
+  }
+
+  function handleLineSelect(lineNumber: number) {
+    if (gameStatus !== "playing") return;
+
+    setSelectedLine(lineNumber);
+    setFeedback("");
   }
 
   return (
@@ -95,17 +104,17 @@ function App() {
                     >
                       <button
                         type="button"
-                        onClick={() => setSelectedLine(lineNumber)}
+                        onClick={() => handleLineSelect(lineNumber)}
                         className="w-8 shrink-0 text-right text-slate-600 hover:text-purple-400 disabled:cursor-not-allowed disabled:opacity-40"
-                        disabled={isSolved || attemptsLeft === 0}
+                        disabled={gameStatus !== "playing"}
                       >
                         {lineNumber}
                       </button>
                       <button
                         type="button"
-                        onClick={() => setSelectedLine(lineNumber)}
+                        onClick={() => handleLineSelect(lineNumber)}
                         className="ml-4 flex-1 whitespace-pre text-left text-slate-300 disabled:cursor-not-allowed disabled:opacity-40"
-                        disabled={isSolved || attemptsLeft === 0}
+                        disabled={gameStatus !== "playing"}
                       >
                         {codeLine || " "}
                       </button>
@@ -121,28 +130,29 @@ function App() {
                   type="button"
                   onClick={checkAnswer}
                   className="rounded-xl bg-purple-600 px-6 py-3 hover:bg-purple-500"
-                  disabled={isSolved || attemptsLeft === 0}
+                  disabled={gameStatus !== "playing"}
                 >
                   Submit Answer
                 </button>
               </div>
             </div>
+            {gameStatus !== "playing" && (
+              <div className="mt-6 rounded-xl border border-white/10 bg-white/5 p-5">
+                <h4 className="text-lg font-bold">Solution</h4>
+
+                <p className="mt-3 text-sm text-slate-400">Correct code:</p>
+                <code className="mt-2 block rounded-lg bg-[#0F172A] p-3 font-mono text-purple-300">
+                  {correctCode}
+                </code>
+
+                <p className="mt-4 text-sm leading-6 text-slate-300">
+                  {explanation}
+                </p>
+              </div>
+            )}
           </div>
         </div>
-        {(isSolved || attemptsLeft === 0) && (
-          <div className="mt-6 rounded-xl border border-white/10 bg-white/5 p-5">
-            <h4 className="text-lg font-bold">Solution</h4>
 
-            <p className="mt-3 text-sm text-slate-400">Correct code:</p>
-            <code className="mt-2 block rounded-lg bg-[#0F172A] p-3 font-mono text-purple-300">
-              {correctCode}
-            </code>
-
-            <p className="mt-4 text-sm leading-6 text-slate-300">
-              {explanation}
-            </p>
-          </div>
-        )}
         {feedback && <p className="mt-4 text-sm text-purple-400">{feedback}</p>}
       </section>
     </main>
