@@ -129,7 +129,7 @@ function App() {
             </div>
           </div>
         </div>
-        {(isSolved || attemptsLeft === 0 ) && (
+        {(isSolved || attemptsLeft === 0) && (
           <div className="mt-6 rounded-xl border border-white/10 bg-white/5 p-5">
             <h4 className="text-lg font-bold">Solution</h4>
 
@@ -138,7 +138,9 @@ function App() {
               {correctCode}
             </code>
 
-            <p className="mt-4 text-sm leading-6 text-slate-300">{explanation}</p>
+            <p className="mt-4 text-sm leading-6 text-slate-300">
+              {explanation}
+            </p>
           </div>
         )}
         {feedback && <p className="mt-4 text-sm text-purple-400">{feedback}</p>}
