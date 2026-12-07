@@ -17,14 +17,20 @@ function App() {
     "print(total)",
   ];
 
+  const correctCode = "total += num";
+
+  const explanation =
+    "You used = instead of +=. The = operator replaces total with the current number on every iteration. The += operator adds each number to the running total.";
+
+  const bugLine = 5;
   function checkAnswer() {
-    if (isSolved || attemptsLeft == 0) return;
+    if (isSolved || attemptsLeft === 0) return;
     if (selectedLine === null) {
       setFeedback("Please select a line first.");
       return;
     }
 
-    if (selectedLine === 5) {
+    if (selectedLine === bugLine) {
       setIsSolved(true);
       setFeedback("Correct! You found the bug.");
     } else {
@@ -32,7 +38,7 @@ function App() {
       setAttemptsLeft(remaining);
 
       if (remaining === 0) {
-        setFeedback("Game over! The correct line was 5.");
+        setFeedback(`Game over! The correct line was ${bugLine}.`);
       } else {
         setFeedback("Not quite! Try again.");
       }
@@ -90,14 +96,16 @@ function App() {
                       <button
                         type="button"
                         onClick={() => setSelectedLine(lineNumber)}
-                        className="w-8 shrink-0 text-right text-slate-600 hover:text-purple-400"
+                        className="w-8 shrink-0 text-right text-slate-600 hover:text-purple-400 disabled:cursor-not-allowed disabled:opacity-40"
+                        disabled={isSolved || attemptsLeft === 0}
                       >
                         {lineNumber}
                       </button>
                       <button
                         type="button"
                         onClick={() => setSelectedLine(lineNumber)}
-                        className="ml-4 flex-1 whitespace-pre text-left text-slate-300"
+                        className="ml-4 flex-1 whitespace-pre text-left text-slate-300 disabled:cursor-not-allowed disabled:opacity-40"
+                        disabled={isSolved || attemptsLeft === 0}
                       >
                         {codeLine || " "}
                       </button>
@@ -113,6 +121,7 @@ function App() {
                   type="button"
                   onClick={checkAnswer}
                   className="rounded-xl bg-purple-600 px-6 py-3 hover:bg-purple-500"
+                  disabled={isSolved || attemptsLeft === 0}
                 >
                   Submit Answer
                 </button>
@@ -120,6 +129,18 @@ function App() {
             </div>
           </div>
         </div>
+        {(isSolved || attemptsLeft === 0 ) && (
+          <div className="mt-6 rounded-xl border border-white/10 bg-white/5 p-5">
+            <h4 className="text-lg font-bold">Solution</h4>
+
+            <p className="mt-3 text-sm text-slate-400">Correct code:</p>
+            <code className="mt-2 block rounded-lg bg-[#0F172A] p-3 font-mono text-purple-300">
+              {correctCode}
+            </code>
+
+            <p className="mt-4 text-sm leading-6 text-slate-300">{explanation}</p>
+          </div>
+        )}
         {feedback && <p className="mt-4 text-sm text-purple-400">{feedback}</p>}
       </section>
     </main>
