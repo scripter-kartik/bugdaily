@@ -1,3 +1,4 @@
+import { firstPuzzle } from "./puzzles";
 import "./App.css";
 import { useState } from "react";
 
@@ -9,27 +10,17 @@ function App() {
     "playing",
   );
 
-  const codeLines = [
-    "numbers = [1, 2, 3, 4]",
-    "total = 0",
-    "",
-    "for num in numbers:",
-    "    total = num",
-    "",
-    "print(total)",
-  ];
-  const bugLine = 5;
+  const currentStage = firstPuzzle.stages[0];
 
-  const correctCode = "total += num";
-  const correctedCode = codeLines.map((line, index) => {
-    if (index + 1 === bugLine) {
-      return correctCode;
-    }
-    return line;
-  });
-
-  const explanation =
-    "You used = instead of +=. The = operator replaces total with the current number on every iteration. The += operator adds each number to the running total.";
+  const correctedCode =
+    currentStage.type === "find-bug"
+      ? currentStage.code.map((line, index) => {
+          if (index + 1 === currentStage.correctAnswer) {
+            return currentStage.correctCode;
+          }
+          return line;
+        })
+      : currentStage.code;
 
   function checkAnswer() {
     if (gameStatus !== "playing") return;
@@ -37,7 +28,10 @@ function App() {
       setFeedback("Please select a line first.");
       return;
     }
-    if (selectedLine === bugLine) {
+    if (
+      currentStage.type === "find-bug" &&
+      selectedLine === currentStage.correctAnswer
+    ) {
       setGameStatus("won");
       setFeedback("Correct! You found the bug.");
     } else {
@@ -46,7 +40,9 @@ function App() {
 
       if (remaining === 0) {
         setGameStatus("lost");
-        setFeedback(`Game over! The correct line was ${bugLine}.`);
+        setFeedback(
+          `Game over! The correct line was ${currentStage.type === "find-bug" ? currentStage.correctAnswer : "unknown"}.`,
+        );
       } else {
         setFeedback("Not quite! Try again.");
       }
@@ -93,14 +89,20 @@ function App() {
             <p className="text-sm font-semibold tracking-widest text-purple-400">
               TODAY'S CHALLENGE
             </p>
-            <h3 className="mt-3 text-2xl font-bold">Can you spot the bug?</h3>
+            <h3 className="mt-3 text-2xl font-bold">
+              {firstPuzzle.stages[0].question}
+            </h3>
             <div className="mt-6 rounded-xl bg-[#0B1120] p-6 text-left">
               <div className="mb-4 flex items-center justify-between">
-                <span className="text-sm text-slate-400">Python</span>
-                <span className="text-sm text-slate-500">Find the bug</span>
+                <span className="text-sm text-slate-400">
+                  {firstPuzzle.language}
+                </span>
+                <span className="text-sm text-slate-500">
+                  {firstPuzzle.stages[0].type}
+                </span>
               </div>
               <div className="font-mono text-sm">
-                {codeLines.map((codeLine, index) => {
+                {firstPuzzle.stages[0].code.map((codeLine, index) => {
                   const lineNumber = index + 1;
 
                   return (
@@ -154,7 +156,7 @@ function App() {
                 </div>
 
                 <p className="mt-4 text-sm leading-6 text-slate-300">
-                  {explanation}
+                  {firstPuzzle.stages[0].explanation}
                 </p>
               </div>
             )}
