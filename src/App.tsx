@@ -18,13 +18,19 @@ function App() {
     "",
     "print(total)",
   ];
+  const bugLine = 5;
 
   const correctCode = "total += num";
+  const correctedCode = codeLines.map((line, index) => {
+    if (index + 1 === bugLine) {
+      return correctCode;
+    }
+    return line;
+  });
 
   const explanation =
     "You used = instead of +=. The = operator replaces total with the current number on every iteration. The += operator adds each number to the running total.";
 
-  const bugLine = 5;
   function checkAnswer() {
     if (gameStatus !== "playing") return;
     if (selectedLine === null) {
@@ -141,9 +147,11 @@ function App() {
                 <h4 className="text-lg font-bold">Solution</h4>
 
                 <p className="mt-3 text-sm text-slate-400">Correct code:</p>
-                <code className="mt-2 block rounded-lg bg-[#0F172A] p-3 font-mono text-purple-300">
-                  {correctCode}
-                </code>
+                <div className="mt-2 block rounded-lg bg-[#0F172A] p-3 font-mono text-purple-300">
+                  {correctedCode.map((line, index) => (
+                    <div key={index}>{line || " "}</div>
+                  ))}
+                </div>
 
                 <p className="mt-4 text-sm leading-6 text-slate-300">
                   {explanation}
